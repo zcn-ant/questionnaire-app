@@ -93,10 +93,7 @@
     <div class="sub">《拥抱AI 赋能未来》全员培训 · 匿名填写 · 约2分钟</div>
   </div>
 
-  <form id="surveyForm" action="https://formspree.io/f/mzzgqapv" method="POST">
-    <input type="hidden" name="_subject" value="【问卷】课前摸底 - 拥抱AI赋能未来">
-    <input type="hidden" name="_next" value="https://zcn-ant.github.io/questionnaire-app/thanks.html">
-    <input type="hidden" name="_cc" value="zcn_ant@163.com">
+  <form id="surveyForm">
     <div class="q-block">
       <div class="q-title"><span class="q-num">1</span> 你之前是否使用过AI工具？（如ChatGPT、豆包、文心一言等）</div>
       <div class="options" data-name="q1">
@@ -141,119 +138,6 @@
 
     <div class="error-msg" id="errorMsg"></div>
     <button type="submit" class="btn-submit" id="submitBtn">提交问卷</button>
-  </form>
-
-  <div class="success-msg" id="successMsg">
-    <div class="icon">✅</div>
-    <h2>提交成功！</h2>
-    <p>感谢你的参与，我们培训见！</p>
-  </div>
-</div>
-
-<script>
-document.querySelectorAll('.opt input').forEach(input => {
-  input.addEventListener('change', function() {
-    const parent = this.closest('.options');
-    if (this.type === 'radio') {
-      parent.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
-    }
-    if (this.checked) {
-      this.closest('.opt').classList.add('selected');
-    } else {
-      this.closest('.opt').classList.remove('selected');
-    }
-  });
-});
-
-document.getElementById('surveyForm').addEventListener('submit', function(e) {
-  e.preventDefault();
-  const q1 = document.querySelector('input[name="q1"]:checked');
-  const q3 = document.querySelector('input[name="q3"]:checked');
-  const err = document.getElementById('errorMsg');
-
-  if (!q1) { err.textContent = '请回答第1题'; err.style.display = 'block'; return; }
-  if (!q3) { err.textContent = '请回答第3题'; err.style.display = 'block'; return; }
-  err.style.display = 'none';
-
-  const q2Checked = document.querySelectorAll('input[name="q2"]:checked');
-  const q2Values = Array.from(q2Checked).map(cb => cb.value);
-
-  // 构造表单数据
-  const formData = new FormData();
-  formData.append('q1', q1.value);
-  formData.append('q2', q2Values.length > 0 ? q2Values.join('、') : '未选择');
-  formData.append('q3', q3.value);
-  formData.append('q4', document.querySelector('textarea[name="q4"]').value.trim() || '未填写');
-  formData.append('q5', document.querySelector('textarea[name="q5"]').value.trim() || '未填写');
-  formData.append('_subject', '【问卷】课前摸底 - 拥抱AI赋能未来');
-
-  const btn = document.getElementById('submitBtn');
-  btn.disabled = true;
-  btn.textContent = '提交中...';
-
-  fetch('https://formspree.io/f/mzzgqapv', {
-    method: 'POST',
-    body: formData,
-    headers: { 'Accept': 'application/json' }
-  })
-  .then(resp => {
-    if (resp.ok) {
-      document.getElementById('formCard').querySelector('form').style.display = 'none';
-      document.getElementById('successMsg').style.display = 'block';
-    } else {
-      throw new Error('提交失败');
-    }
-  })
-  .catch(() => {
-    err.textContent = '提交失败，请稍后重试';
-    err.style.display = 'block';
-    btn.disabled = false;
-    btn.textContent = '提交问卷';
-  });
-});
-</script>
-      <div class="options" data-name="q1">
-        <label class="opt"><input type="radio" name="q1" value="A. 经常使用"> A. 经常使用（每周至少1次）</label>
-        <label class="opt"><input type="radio" name="q1" value="B. 偶尔使用"> B. 偶尔使用（每月1-2次）</label>
-        <label class="opt"><input type="radio" name="q1" value="C. 只用过1-2次"> C. 只用过1-2次</label>
-        <label class="opt"><input type="radio" name="q1" value="D. 从未使用过"> D. 从未使用过</label>
-      </div>
-    </div>
-
-    <div class="q-block">
-      <div class="q-title"><span class="q-num">2</span> 你最常用的AI工具是？（可多选，没用过可不选）</div>
-      <div class="options" data-name="q2">
-        <label class="opt"><input type="checkbox" name="q2" value="ChatGPT"> ChatGPT</label>
-        <label class="opt"><input type="checkbox" name="q2" value="豆包"> 豆包</label>
-        <label class="opt"><input type="checkbox" name="q2" value="文心一言"> 文心一言</label>
-        <label class="opt"><input type="checkbox" name="q2" value="通义千问"> 通义千问</label>
-        <label class="opt"><input type="checkbox" name="q2" value="Kimi"> Kimi</label>
-        <label class="opt"><input type="checkbox" name="q2" value="其他"> 其他</label>
-      </div>
-    </div>
-
-    <div class="q-block">
-      <div class="q-title"><span class="q-num">3</span> 你觉得AI对你目前的工作有帮助吗？</div>
-      <div class="options" data-name="q3">
-        <label class="opt"><input type="radio" name="q3" value="A. 很有帮助"> A. 很有帮助，已经在用了</label>
-        <label class="opt"><input type="radio" name="q3" value="B. 可能有帮助"> B. 可能有帮助，但还不会用</label>
-        <label class="opt"><input type="radio" name="q3" value="C. 不太清楚"> C. 不太清楚，今天来学习</label>
-        <label class="opt"><input type="radio" name="q3" value="D. 觉得没什么用"> D. 觉得没什么用</label>
-      </div>
-    </div>
-
-    <div class="q-block">
-      <div class="q-title"><span class="q-num">4</span> 你最希望用AI帮你解决什么问题？</div>
-      <textarea name="q4" placeholder="请写下你的想法..."></textarea>
-    </div>
-
-    <div class="q-block">
-      <div class="q-title"><span class="q-num">5</span> 你对本次培训最期待的内容是？</div>
-      <textarea name="q5" placeholder="请写下你的想法..."></textarea>
-    </div>
-
-    <div class="error-msg" id="errorMsg"></div>
-    <button type="submit" class="btn-submit">提交问卷</button>
     <div class="mail-note">
       <strong>📧 提示：</strong>提交后会自动打开你的邮箱，问卷结果将作为邮件内容发送。<br>
       请确认发送后，再关闭邮件窗口。数据由系统收集，无需担心。
