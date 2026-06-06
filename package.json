@@ -1,0 +1,16 @@
+{
+  "name": "questionnaire-app",
+  "version": "1.0.0",
+  "description": "课前摸底问卷收集系统 - 拥抱AI赋能未来",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}
