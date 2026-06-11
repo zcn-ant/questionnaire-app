@@ -126,10 +126,11 @@ app.get('/', (req, res) => {
     <div class="q-block">
       <div class="q-title"><span class="q-num">1</span> 你之前是否使用过AI工具？（如ChatGPT、豆包、文心一言等）</div>
       <div class="options" data-name="q1">
-        <label class="opt"><input type="radio" name="q1" value="A"> A. 经常使用（每周至少1次）</label>
-        <label class="opt"><input type="radio" name="q1" value="B"> B. 偶尔使用（每月1-2次）</label>
-        <label class="opt"><input type="radio" name="q1" value="C"> C. 只用过1-2次</label>
-        <label class="opt"><input type="radio" name="q1" value="D"> D. 从未使用过</label>
+        <label class="opt"><input type="radio" name="q1" value="A"> A. 经常使用（每天至少1次）</label>
+        <label class="opt"><input type="radio" name="q1" value="B"> B. 经常使用（每周2-3次）</label>
+        <label class="opt"><input type="radio" name="q1" value="C"> C. 偶尔使用（每月1-2次）</label>
+        <label class="opt"><input type="radio" name="q1" value="D"> D. 只用过1-2次</label>
+        <label class="opt"><input type="radio" name="q1" value="E"> E. 从未使用过</label>
       </div>
     </div>
 
@@ -143,6 +144,7 @@ app.get('/', (req, res) => {
         <label class="opt"><input type="checkbox" name="q2" value="Kimi"> Kimi</label>
         <label class="opt"><input type="checkbox" name="q2" value="其他"> 其他（请在下方补充）</label>
       </div>
+      <textarea name="q2_other" placeholder="如果选「其他」，请在此补充工具名称..." style="margin-top:8px;min-height:40px;"></textarea>
     </div>
 
     <div class="q-block">
@@ -150,19 +152,19 @@ app.get('/', (req, res) => {
       <div class="options" data-name="q3">
         <label class="opt"><input type="radio" name="q3" value="A"> A. 很有帮助，已经在用了</label>
         <label class="opt"><input type="radio" name="q3" value="B"> B. 可能有帮助，但还不会用</label>
-        <label class="opt"><input type="radio" name="q3" value="C"> C. 不太清楚，今天来学习</label>
-        <label class="opt"><input type="radio" name="q3" value="D"> D. 觉得没什么用</label>
+        <label class="opt"><input type="radio" name="q3" value="C"> C. 不太了解，今天来学习了解</label>
+        <label class="opt"><input type="radio" name="q3" value="D"> D. 目前工作中还用不到</label>
       </div>
     </div>
 
     <div class="q-block">
       <div class="q-title"><span class="q-num">4</span> 你最希望用AI帮你解决什么问题？</div>
-      <textarea name="q4" placeholder="请写下你的想法..."></textarea>
+      <textarea name="q4" placeholder="例如：写报告、做PPT、分析数据、整理资料..."></textarea>
     </div>
 
     <div class="q-block">
       <div class="q-title"><span class="q-num">5</span> 你对本次培训最期待的内容是？</div>
-      <textarea name="q5" placeholder="请写下你的想法..."></textarea>
+      <textarea name="q5" placeholder="例如：实际案例演示、常用工具教学、提问技巧..."></textarea>
     </div>
 
     <div class="error-msg" id="errorMsg"></div>
@@ -207,6 +209,7 @@ document.getElementById('surveyForm').addEventListener('submit', async function(
   const data = {
     q1: q1.value,
     q2: q2Values,
+    q2_other: document.querySelector('textarea[name="q2_other"]').value.trim(),
     q3: q3.value,
     q4: document.querySelector('textarea[name="q4"]').value.trim(),
     q5: document.querySelector('textarea[name="q5"]').value.trim(),
@@ -320,7 +323,7 @@ function renderStats(data) {
   });
 
   let html = '<div class="stats"><h2>Q1. AI工具使用频率</h2>';
-  const q1Labels = {A:'经常使用', B:'偶尔使用', C:'只用过1-2次', D:'从未使用'};
+  const q1Labels = {A:'每天至少1次', B:'每周2-3次', C:'每月1-2次', D:'只用过1-2次', E:'从未使用'};
   for (const [k, v] of Object.entries(q1Labels)) {
     const cnt = q1Count[k] || 0;
     const pct = total > 0 ? Math.round(cnt/total*100) : 0;
@@ -329,7 +332,7 @@ function renderStats(data) {
   html += '</div>';
 
   html += '<div class="stats"><h2>Q3. AI对工作的帮助</h2>';
-  const q3Labels = {A:'很有帮助', B:'可能有帮助但不会用', C:'不太清楚', D:'觉得没什么用'};
+  const q3Labels = {A:'很有帮助', B:'可能有帮助但不会用', C:'不太了解', D:'还用不到'};
   for (const [k, v] of Object.entries(q3Labels)) {
     const cnt = q3Count[k] || 0;
     const pct = total > 0 ? Math.round(cnt/total*100) : 0;
@@ -353,13 +356,16 @@ function renderStats(data) {
 
 function renderList(data) {
   let html = '<h2 style="color:#1B3A5C;margin:20px 0 12px;">逐条记录</h2>';
+  const q1Labels = {A:'每天至少1次', B:'每周2-3次', C:'每月1-2次', D:'只用过1-2次', E:'从未使用'};
+  const q3Labels = {A:'很有帮助', B:'可能有帮助但不会用', C:'不太了解', D:'还用不到'};
   data.forEach((d, i) => {
     const q2Str = Array.isArray(d.q2) ? d.q2.join('、') || '未选择' : '未选择';
     html += `<div class="item">
       <div class="num">第 ${i+1} 份 · ${new Date(d.submittedAt).toLocaleString('zh-CN')}</div>
-      <div class="row"><strong>Q1 使用频率：</strong>${d.q1 || '-'}</div>
+      <div class="row"><strong>Q1 使用频率：</strong>${q1Labels[d.q1] || d.q1 || '-'}</div>
       <div class="row"><strong>Q2 常用工具：</strong>${q2Str}</div>
-      <div class="row"><strong>Q3 对工作帮助：</strong>${d.q3 || '-'}</div>
+      ${d.q2_other ? `<div class="row"><strong>Q2 补充工具：</strong>${d.q2_other}</div>` : ''}
+      <div class="row"><strong>Q3 对工作帮助：</strong>${q3Labels[d.q3] || d.q3 || '-'}</div>
       <div class="row"><strong>Q4 想解决的问题：</strong>${d.q4 || '未填写'}</div>
       <div class="row"><strong>Q5 最期待内容：</strong>${d.q5 || '未填写'}</div>
     </div>`;
